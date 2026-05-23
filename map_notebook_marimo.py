@@ -9,7 +9,7 @@
 
 import marimo
 
-__generated_with = "0.23.4"
+__generated_with = "0.23.8"
 app = marimo.App(width="medium")
 
 
@@ -84,7 +84,7 @@ def _(Layer, json, leafmap):
     # Recall that due to the variable opacity within this layer, blending with the underlying
     # data layer results naturally, as long as this layer is placed on top of the data layer.
     m.add_tile_layer(
-        url="https://tiles.lightfield.ag/hillshade_tiles_planet_z12_webp/{z}/{x}/{y}.webp",
+        url="https://tiles.lightfield.ag/hillshade_tiles_planet_z10_webp/{z}/{x}/{y}.webp",
         before_id='Residential',
         paint={
             "raster-fade-duration": 0,       # Remove default 300 ms fade duration
