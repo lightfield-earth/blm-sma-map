@@ -47,7 +47,7 @@ def _(Layer, json, leafmap):
     # Link to BLM national surface management agency data on AWS S3
     blm_sma_source = {
         'type' : 'vector',
-        'tiles' : ['https://tiles.lightfield.ag/blm_national_surface_management_data_z9_D11/{z}/{x}/{y}.mvt'],
+        'tiles' : ['https://tiles.lightfield.earth/blm_national_surface_management_data_z9_D11/{z}/{x}/{y}.mvt'],
         'minzoom' : 2,
         'maxzoom' : 9
     }
@@ -84,7 +84,7 @@ def _(Layer, json, leafmap):
     # Recall that due to the variable opacity within this layer, blending with the underlying
     # data layer results naturally, as long as this layer is placed on top of the data layer.
     m.add_tile_layer(
-        url="https://tiles.lightfield.ag/hillshade_tiles_planet_z10_webp/{z}/{x}/{y}.webp",
+        url="https://tiles.lightfield.earth/hillshade_tiles_planet_z12_webp/{z}/{x}/{y}.webp",
         before_id='Residential',
         paint={
             "raster-fade-duration": 0,       # Remove default 300 ms fade duration
