@@ -25,7 +25,7 @@
     "land-management": {
       "type": "raster",
       "tiles": [
-        "https://tiles.lightfield.earth/sma_classes_S3_z12/{z}/{x}/{y}.png"
+        "https://tiles.lightfield.earth/blm_sma_classes_z12_2026-11-09/{z}/{x}/{y}.png"
       ],
       "tileSize": 512,
       "minzoom": 0,
