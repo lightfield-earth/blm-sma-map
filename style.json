@@ -389,121 +389,76 @@
     },
     {
       "id": "Water",
-      "type": "line",
-      "metadata": {},
+      "type": "fill",
       "source": "openmaptiles",
       "source-layer": "water",
-      "minzoom": 0,
-      "maxzoom": 22,
       "filter": [
         "all",
         [
-          "all",
+          "!",
           [
             "==",
-            "$type",
-            "Polygon"
-          ],
-          [
-            "all",
             [
-              "any",
-              [
-                "==",
-                "intermittent",
-                0
-              ],
-              [
-                "!has",
-                "intermittent"
-              ]
+              "get",
+              "class"
             ],
-            [
-              "any",
-              [
-                "==",
-                "brunnel",
-                "bridge"
-              ],
-              [
-                "!has",
-                "brunnel"
-              ]
-            ],
-            [
-              "any",
-              [
-                "in",
-                "class",
-                "dock",
-                "lake",
-                "ocean",
-                "pond",
-                "river",
-                "swimming_pool"
-              ],
-              [
-                "!has",
-                "class"
-              ]
-            ]
+            "ocean"
           ]
         ],
         [
-          "!=",
-          "class",
-          "ocean"
+          "!",
+          [
+            "==",
+            [
+              "get",
+              "intermittent"
+            ],
+            1
+          ]
         ]
       ],
-      "layout": {
-        "visibility": "visible"
-      },
       "paint": {
-        "line-color": "hsl(210, 45%, 47%)",
-        "line-width": [
-          "interpolate",
+        "fill-color": "hsl(208, 32%, 66%)"
+      }
+    },
+    {
+      "id": "Dry lakes",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "filter": [
+        "all",
+        [
+          "match",
           [
-            "linear"
+            "get",
+            "class"
           ],
           [
-            "zoom"
+            "lake",
+            "pond"
           ],
-          3,
-          0.4,
-          8,
-          0.45,
-          10,
-          0.7,
-          12,
-          1.1
+          true,
+          false
         ],
-        "line-opacity": [
-          "interpolate",
+        [
+          "==",
           [
-            "linear"
+            "get",
+            "intermittent"
           ],
-          [
-            "zoom"
-          ],
-          5,
-          0.7,
-          8,
-          0.45,
-          10,
-          0.55,
-          12,
-          0.7
+          1
         ]
+      ],
+      "paint": {
+        "fill-pattern": "dots"
       }
     },
     {
       "id": "Coastline",
       "type": "line",
-      "metadata": {},
       "source": "openmaptiles",
       "source-layer": "water",
-      "minzoom": 0,
-      "maxzoom": 22,
       "filter": [
         "all",
         [
@@ -522,9 +477,6 @@
           "ocean"
         ]
       ],
-      "layout": {
-        "visibility": "visible"
-      },
       "paint": {
         "line-color": "hsl(210, 30%, 50%)",
         "line-opacity": 0.8,
@@ -5017,6 +4969,12 @@
           "==",
           "$type",
           "LineString"
+        ],
+        [
+          "!in",
+          "name",
+          "Baie d'Hudson",
+          "Baie de Baffin"
         ]
       ],
       "layout": {
@@ -5038,7 +4996,15 @@
         ],
         "visibility": "visible",
         "text-max-width": 5,
-        "symbol-placement": "line"
+        "symbol-placement": [
+          "step",
+          [
+            "zoom"
+          ],
+          "line",
+          8,
+          "line-center"
+        ]
       },
       "paint": {
         "text-color": "hsl(212, 65%, 30%)",
@@ -5065,12 +5031,40 @@
           "!=",
           "class",
           "ocean"
+        ],
+        [
+          "!in",
+          "name",
+          "Baie d'Hudson",
+          "Baie de Baffin"
         ]
       ],
       "layout": {
         "text-font": [
-          "Lato Light",
-          "Noto Sans Regular"
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lake",
+            "pond",
+            "reservoir"
+          ],
+          [
+            "literal",
+            [
+              "Lato Regular",
+              "Noto Sans Regular"
+            ]
+          ],
+          [
+            "literal",
+            [
+              "Lato Light",
+              "Noto Sans Regular"
+            ]
+          ]
         ],
         "text-size": 10,
         "text-field": "{name:en}",
@@ -5079,9 +5073,35 @@
         "text-transform": "none"
       },
       "paint": {
-        "text-color": "hsl(210, 39%, 49%)",
-        "text-halo-color": "hsla(0, 0%, 100%, 0)",
-        "text-halo-width": 1
+        "text-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lake",
+            "pond",
+            "reservoir"
+          ],
+          "hsl(212, 65%, 30%)",
+          "hsl(210, 39%, 49%)"
+        ],
+        "text-halo-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lake",
+            "pond",
+            "reservoir"
+          ],
+          "hsla(0, 0%, 100%, 0.85)",
+          "hsla(0, 0%, 100%, 0)"
+        ],
+        "text-halo-width": 1.2
       }
     },
     {
@@ -5449,6 +5469,312 @@
       }
     },
     {
+      "id": "Island labels",
+      "type": "symbol",
+      "metadata": {},
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 12,
+      "filter": [
+        "match",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "island",
+          "islet"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-font": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "literal",
+            [
+              "Lato Semi Bold",
+              "Noto Sans Bold"
+            ]
+          ],
+          9,
+          [
+            "literal",
+            [
+              "Lato Regular",
+              "Noto Sans Regular"
+            ]
+          ]
+        ],
+        "text-size": {
+          "base": 1.2,
+          "stops": [
+            [
+              11,
+              10
+            ],
+            [
+              14,
+              14
+            ],
+            [
+              18,
+              16
+            ]
+          ]
+        },
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "visibility": "visible",
+        "symbol-spacing": 150,
+        "text-max-width": 10,
+        "text-transform": "none"
+      },
+      "paint": {
+        "text-color": [
+          "case",
+          [
+            "within",
+            {
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      -125,
+                      48.4
+                    ],
+                    [
+                      -123.3,
+                      48.3
+                    ],
+                    [
+                      -122.8,
+                      49
+                    ],
+                    [
+                      -95.2,
+                      49
+                    ],
+                    [
+                      -95,
+                      49.4
+                    ],
+                    [
+                      -89.5,
+                      48
+                    ],
+                    [
+                      -84.8,
+                      46.7
+                    ],
+                    [
+                      -82.5,
+                      45.3
+                    ],
+                    [
+                      -82.4,
+                      43
+                    ],
+                    [
+                      -83.1,
+                      42.1
+                    ],
+                    [
+                      -82.7,
+                      41.7
+                    ],
+                    [
+                      -79,
+                      42.8
+                    ],
+                    [
+                      -79,
+                      43.3
+                    ],
+                    [
+                      -76.5,
+                      44
+                    ],
+                    [
+                      -74.8,
+                      45
+                    ],
+                    [
+                      -71.5,
+                      45
+                    ],
+                    [
+                      -70.3,
+                      46.2
+                    ],
+                    [
+                      -69.2,
+                      47.4
+                    ],
+                    [
+                      -68,
+                      47.2
+                    ],
+                    [
+                      -67.8,
+                      45.7
+                    ],
+                    [
+                      -66.8,
+                      44.7
+                    ],
+                    [
+                      -69,
+                      41
+                    ],
+                    [
+                      -75,
+                      35
+                    ],
+                    [
+                      -79,
+                      31
+                    ],
+                    [
+                      -79.5,
+                      25
+                    ],
+                    [
+                      -82.5,
+                      24.3
+                    ],
+                    [
+                      -84,
+                      29.5
+                    ],
+                    [
+                      -97,
+                      25.9
+                    ],
+                    [
+                      -99.2,
+                      26.4
+                    ],
+                    [
+                      -99.5,
+                      27.5
+                    ],
+                    [
+                      -100.5,
+                      28.8
+                    ],
+                    [
+                      -101.4,
+                      29.77
+                    ],
+                    [
+                      -102.4,
+                      29.77
+                    ],
+                    [
+                      -103.1,
+                      28.98
+                    ],
+                    [
+                      -104.5,
+                      29.6
+                    ],
+                    [
+                      -106.5,
+                      31.75
+                    ],
+                    [
+                      -108.2,
+                      31.78
+                    ],
+                    [
+                      -108.2,
+                      31.33
+                    ],
+                    [
+                      -111.07,
+                      31.33
+                    ],
+                    [
+                      -114.8,
+                      32.5
+                    ],
+                    [
+                      -117.13,
+                      32.53
+                    ],
+                    [
+                      -125,
+                      32.5
+                    ],
+                    [
+                      -125,
+                      48.4
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    [
+                      -172,
+                      72
+                    ],
+                    [
+                      -141,
+                      72
+                    ],
+                    [
+                      -141,
+                      60.3
+                    ],
+                    [
+                      -135.5,
+                      59.8
+                    ],
+                    [
+                      -130,
+                      56
+                    ],
+                    [
+                      -130,
+                      54.7
+                    ],
+                    [
+                      -172,
+                      51
+                    ],
+                    [
+                      -172,
+                      72
+                    ]
+                  ]
+                ]
+              ]
+            }
+          ],
+          "hsl(205, 15%, 36%)",
+          "hsl(205, 11%, 47%)"
+        ],
+        "text-halo-blur": 0,
+        "text-halo-color": "hsla(0, 0%, 100%, 0.9)",
+        "text-halo-width": 1.4
+      }
+    },
+    {
       "id": "Other labels",
       "type": "symbol",
       "metadata": {},
@@ -5456,16 +5782,18 @@
       "source-layer": "place",
       "minzoom": 8,
       "filter": [
-        "all",
+        "match",
         [
-          "in",
-          "class",
+          "get",
+          "class"
+        ],
+        [
           "hamlet",
-          "island",
-          "islet",
           "neighbourhood",
           "suburb"
-        ]
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-font": [
@@ -5788,6 +6116,18 @@
               ]
             ]
           ]
+        ],
+        [
+          "==",
+          [
+            "to-number",
+            [
+              "get",
+              "name"
+            ],
+            -1
+          ],
+          -1
         ]
       ],
       "layout": {

@@ -44,6 +44,15 @@
     ["Dept of Agriculture", "#d2e9c9"], ["Other Federal", "#f6daea"], ["Undetermined", "#e4e4e4"],
   ];
 
+  // Two small blue dots on a transparent 8 px square (drawn at 2x), repeated as a fill pattern.
+  function dotPattern() {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 16, height: 16 });
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "hsl(208, 40%, 50%)";
+    for (const at of [4, 12]) { ctx.beginPath(); ctx.arc(at, at, 1.5, 0, 2 * Math.PI); ctx.fill(); }
+    return ctx.getImageData(0, 0, 16, 16);
+  }
+
   // A plain white box in a map corner (the legend and the logo).
   class BoxControl {
     constructor(className, html) { this.className = className; this.html = html; }
@@ -65,6 +74,10 @@
       // route every tile/glyph/sprite request through the retrying loader (see tile-retry.js)
       container: "map", style: TileRetry.wrapStyle(style), center: [-98.5795, 39.8283], zoom: 3, minZoom: 2, maxZoom: 12,
       hash: true,
+    });
+    // the pattern style.json uses for dry lake beds
+    map.on("styleimagemissing", ({ id }) => {
+      if (id === "dots" && !map.hasImage(id)) map.addImage(id, dotPattern(), { pixelRatio: 2 });
     });
     map.addControl(new maplibregl.GeolocateControl({}), "top-right");
     map.addControl(new maplibregl.NavigationControl({ showZoom: true, showCompass: true, visualizePitch: false }), "top-right");

@@ -63,7 +63,13 @@ const RAMP_OPACITY = zoom(10, 0, 11.5, .3, 13, .5, 15, .7);   // ramps overlap, 
 const ROAD_EDGE = { color: "hsla(0, 0%, 100%, 0.75)", opacity: zoom(12, 0, 14, .7) };   // white edges only close in
 
 const WATER = "hsl(210, 45%, 47%)";
+const WATER_FILL = "hsl(208, 32%, 66%)";
 const WATERWAY_OPACITY = zoom(5, .75, 8, .6, 12, .7);
+
+// Besides one centered point, the tiles carry dozens of coastal fragments of these bays, each labeled
+// "Hudson Bay" or "Baffin Bay" in English. Drop the fragments by their French name (same fix as the
+// Copernicus terrain and ecoregions maps).
+const DUPLICATE_WATER_NAMES = ["Baie d'Hudson", "Baie de Baffin"];
 
 const MAJOR_PARKS = ["in", ["get", "class"],
   ["literal", ["national_park", "national_monument", "national_forest", "national_recreation_area"]]];
@@ -114,6 +120,16 @@ function stylePlace({ id, layout, paint }) {
     : kind === "City" ? overData("hsl(205, 18%, 30%)", quiet)
     : overData("hsl(205, 15%, 36%)", quiet);
   setHalo(paint, 0.9, 1.4);
+}
+
+// "Ocean labels" holds bays and seas but also most lake names. Lakes need dark, outlined text to read on
+// the water fill; bays and seas stay light on the white ocean.
+function styleWaterNames({ layout, paint }) {
+  const lake = (yes, no) => ["match", ["get", "class"], ["lake", "pond", "reservoir"], yes, no];
+  layout["text-font"] = lake(["literal", ["Lato Regular", "Noto Sans Regular"]], ["literal", layout["text-font"]]);
+  paint["text-color"] = lake("hsl(212, 65%, 30%)", paint["text-color"]);
+  paint["text-halo-color"] = lake("hsla(0, 0%, 100%, 0.85)", "hsla(0, 0%, 100%, 0)");
+  paint["text-halo-width"] = 1.2;
 }
 
 function setHalo(paint, alpha, width) {
@@ -169,6 +185,13 @@ export function applyDesign(input) {
       paint["text-color"] = "hsl(25, 45%, 24%)";   // brown: green would read as the Agriculture class
       setHalo(paint, 0.85, 1.2);
     }
+    if (type === "symbol" && source === "water_name") {
+      layer.filter = [...layer.filter, ["!in", "name", ...DUPLICATE_WATER_NAMES]];
+    }
+    if (id === "Ocean labels") styleWaterNames(layer);
+    // From z8, one name at the center of each lake: repeating names along the line skips small lakes and
+    // prints some twice. Zoomed out, the repeating rule keeps the Great Lakes named.
+    if (id === "Lakeline labels") layer.layout["symbol-placement"] = ["step", ["zoom"], "line", 8, "line-center"];
     if (type === "symbol" && (source === "waterway" || id.startsWith("Lake"))) {
       paint["text-color"] = "hsl(212, 65%, 30%)";
       setHalo(paint, 0.85, 1.2);
@@ -183,16 +206,22 @@ export function applyDesign(input) {
   get("Road labels").minzoom = 13;
   get("Road labels").paint["text-color"] = gray(35);
 
-  // Shorelines: faint for lakes and reservoirs (intricate ones tangle), clearer for the coast
+  // Water: a solid blue, darker than the pale blue of Dept of Defense land so the two aren't confused.
+  // It hides the land class under a lake on purpose. The ocean stays white, with a coastline.
+  // The fills draw over the river lines, so a river disappears where it runs through a lake.
   const water = get("Water");
-  const coast = structuredClone(water);
-  coast.id = "Coastline";
-  coast.filter = ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "class"], "ocean"]];
-  coast.paint = { "line-color": "hsl(210, 30%, 50%)", "line-opacity": .8, "line-width": zoom(3, .5, 7, .9, 12, 1.2) };
-  water.filter = ["all", water.filter, ["!=", "class", "ocean"]];
-  Object.assign(water.paint, {
-    "line-color": WATER, "line-width": zoom(3, .4, 8, .45, 10, .7, 12, 1.1), "line-opacity": zoom(5, .7, 8, .45, 10, .55, 12, .7) });
-  layers.splice(indexOf("Water") + 1, 0, coast);
+  const isOcean = ["==", ["get", "class"], "ocean"];
+  const isSeasonal = ["==", ["get", "intermittent"], 1];
+  const waterLayer = (id, type, filter, paint) => ({
+    id, type, source: water.source, "source-layer": water["source-layer"], filter: ["all", ...filter], paint });
+  layers.splice(indexOf("Water"), 1);
+  layers.splice(indexOf("Other waterway intermittent") + 1, 0,
+    waterLayer("Water", "fill", [["!", isOcean], ["!", isSeasonal]], { "fill-color": WATER_FILL }),
+    // dry lake beds (playas): dots over the land class. index.html draws the "dots" image.
+    waterLayer("Dry lakes", "fill", [["match", ["get", "class"], ["lake", "pond"], true, false], isSeasonal],
+               { "fill-pattern": "dots" }),
+    waterLayer("Coastline", "line", [["==", ["geometry-type"], "Polygon"], isOcean],
+               { "line-color": "hsl(210, 30%, 50%)", "line-opacity": .8, "line-width": zoom(3, .5, 7, .9, 12, 1.2) }));
 
   // Parks: the major designations first; wilderness, study areas, state parks and the rest from z10
   const parks = get("National park labels");
@@ -200,9 +229,21 @@ export function applyDesign(input) {
   parks.filter = ["all", TOP_RANKED, MAJOR_PARKS];
   otherParks.id = "Other protected area labels";
   otherParks.minzoom = 10;
-  otherParks.filter = ["all", TOP_RANKED, ["!", MAJOR_PARKS]];
+  // some areas are named only "1", "2"...: skip names that are just a number
+  const isNamed = ["==", ["to-number", ["get", "name"], -1], -1];
+  otherParks.filter = ["all", TOP_RANKED, ["!", MAJOR_PARKS], isNamed];
   otherParks.layout["text-size"] = 11;
   layers.splice(indexOf("National park labels"), 0, otherParks);
+
+  // Island names from z12: tiny islands were named while the lakes around them were not
+  const otherPlaces = get("Other labels");
+  const islands = structuredClone(otherPlaces);
+  const isIsland = ["match", ["get", "class"], ["island", "islet"], true, false];
+  otherPlaces.filter = ["match", ["get", "class"], ["hamlet", "neighbourhood", "suburb"], true, false];
+  islands.id = "Island labels";
+  islands.minzoom = 12;
+  islands.filter = isIsland;
+  layers.splice(indexOf("Other labels"), 0, islands);
 
   // Terrain shading over every line, under every label
   const [hillshade] = layers.splice(indexOf("hillshade"), 1);
