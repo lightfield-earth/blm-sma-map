@@ -201,6 +201,7 @@ export function applyDesign(input) {
   Object.assign(get("Other border").paint, {
     "line-color": gray(48), "line-width": zoom(3, .4, 5, .6, 8, .9, 12, 1.4), "line-opacity": zoom(2, 0, 3, 1, 8, .9, 9.5, .55) });
   Object.assign(get("Country border").paint, { "line-color": gray(56), "line-width": zoom(3, .7, 5, 1, 8, 1.4, 12, 2) });
+  Object.assign(get("Disputed border").paint, { "line-color": gray(56), "line-width": zoom(3, .5, 5, .8, 8, 1.2, 12, 1.8) });
 
   styleHighwayNumbers(get("Highway shield"));
   get("Road labels").minzoom = 13;
@@ -223,7 +224,7 @@ export function applyDesign(input) {
                { "fill-pattern": "dots" }),
     waterLayer("Ocean", "fill", [isOcean], { "fill-color": "#fff" }),
     waterLayer("Coastline", "line", [["==", ["geometry-type"], "Polygon"], isOcean],
-               { "line-color": "hsl(210, 30%, 50%)", "line-opacity": .8, "line-width": zoom(3, .5, 7, .9, 12, 1.2) }));
+               { "line-color": "hsl(208, 10%, 62%)", "line-width": zoom(3, .5, 7, .8, 12, 1.1) }));
 
   // Parks: the major designations first; wilderness, study areas, state parks and the rest from z10
   const parks = get("National park labels");

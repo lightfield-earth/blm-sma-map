@@ -74,13 +74,18 @@
       // route every tile/glyph/sprite request through the retrying loader (see tile-retry.js)
       container: "map", style: TileRetry.wrapStyle(style), center: [-98.5795, 39.8283], zoom: 3, minZoom: 2, maxZoom: 12,
       hash: true,
+      // Locked flat and north-up: nothing here is 3D, and an accidental right-drag left the map skewed with
+      // no obvious way back. maxPitch also flattens a tilt arriving in a shared link.
+      maxPitch: 0, dragRotate: false, touchPitch: false,
     });
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.disableRotation();
     // the pattern style.json uses for dry lake beds
     map.on("styleimagemissing", ({ id }) => {
       if (id === "dots" && !map.hasImage(id)) map.addImage(id, dotPattern(), { pixelRatio: 2 });
     });
     map.addControl(new maplibregl.GeolocateControl({}), "top-right");
-    map.addControl(new maplibregl.NavigationControl({ showZoom: true, showCompass: true, visualizePitch: false }), "top-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.addControl(new maplibregl.FullscreenControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.addControl(new BoxControl("logo-box", '<img src="./lightfield-logo.png" alt="LightField" />'), "bottom-left");
