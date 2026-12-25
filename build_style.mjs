@@ -1,12 +1,12 @@
-// Build the BLM Surface Management Agency map style: the white-canvas OSM basemap + the land
-// management fill + global hillshade.
+// Build the BLM Surface Management Agency map style: the white-canvas OSM basemap (restyled by
+// basemap_design.mjs) + the land management fill + global hillshade.
 //
 //   node build_style.mjs
 //
-// Reads base_style.json, adds the land management layer and the hillshade, and writes style.json.
-// This reproduces what the old leafmap notebook drew (same layers, paint and order); the page
-// (index.html) just loads style.json and adds the controls, legend and logo.
+// Reads base_style.json, adds the land management layer and the hillshade, applies the basemap design,
+// and writes style.json. The page (index.html) just loads style.json and adds the controls, legend and logo.
 import fs from "node:fs";
+import { applyDesign } from "./basemap_design.mjs";
 
 const HERE = new URL(".", import.meta.url).pathname;
 const base = JSON.parse(fs.readFileSync(HERE + "base_style.json", "utf8"));
@@ -36,8 +36,8 @@ const sma = {
 };
 
 // The hillshade is black with the shade in alpha, so it must sit ON TOP of the land management fill
-// to blend with it (it multiplies the fill instead of washing it out). Both go directly above the
-// background, beneath all landuse/water/roads/labels: fill first, then hillshade.
+// to blend with it (it multiplies the fill instead of washing it out). The fill goes directly above the
+// background; the design then lifts the hillshade above the roads and water, under the labels.
 const hillshade = { id: "hillshade", type: "raster", source: "hillshade",
   paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } };
 
@@ -79,7 +79,7 @@ const style = {
     hillshade: { type: "raster", tiles: [HILL_TILES], tileSize: 256, minzoom: 0, maxzoom: 12,
                  attribution: "Hillshade: Copernicus GLO-30" },
   },
-  layers: out.filter((l) => !isHidden(l)),
+  layers: applyDesign(out.filter((l) => !isHidden(l))),
 };
 
 fs.writeFileSync(HERE + "style.json", JSON.stringify(style, null, 2) + "\n");
