@@ -22,13 +22,20 @@
       ],
       "attribution": "<a href=\"https://www.openmaptiles.org/\" target=\"_blank\">&copy; OpenMapTiles</a> <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
     },
-    "blm-sma": {
-      "type": "vector",
+    "land-management": {
+      "type": "raster",
       "tiles": [
-        "https://tiles.lightfield.earth/blm_national_surface_management_data_z9_D11/{z}/{x}/{y}.mvt"
+        "https://tiles.lightfield.earth/sma_classes_S3_z12/{z}/{x}/{y}.png"
       ],
-      "minzoom": 2,
-      "maxzoom": 9
+      "tileSize": 512,
+      "minzoom": 0,
+      "maxzoom": 12,
+      "bounds": [
+        -180,
+        24,
+        180,
+        72
+      ]
     },
     "hillshade": {
       "type": "raster",
@@ -53,133 +60,12 @@
       }
     },
     {
-      "id": "blm-sma-polygons",
-      "type": "fill",
-      "source": "blm-sma",
-      "source-layer": "blm_national_surface_management_data",
+      "id": "land-management",
+      "type": "raster",
+      "source": "land-management",
       "paint": {
-        "fill-color": [
-          "case",
-          [
-            "==",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            "PVT"
-          ],
-          "hsl(5, 91%, 83%)",
-          [
-            "in",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            [
-              "literal",
-              [
-                "ST",
-                "LG"
-              ]
-            ]
-          ],
-          "hsl(286, 32%, 85%)",
-          [
-            "==",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            "DOD"
-          ],
-          "hsl(208, 46%, 80%)",
-          [
-            "==",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            "DOE"
-          ],
-          "hsl(60, 100%, 90%)",
-          [
-            "all",
-            [
-              "==",
-              [
-                "get",
-                "ADMIN_DEPT_CODE"
-              ],
-              "DOI"
-            ],
-            [
-              "==",
-              [
-                "get",
-                "ADMIN_AGENCY_CODE"
-              ],
-              "BIA"
-            ]
-          ],
-          "hsl(35, 98%, 82%)",
-          [
-            "==",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            "DOI"
-          ],
-          "hsl(41, 43%, 82%)",
-          [
-            "==",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            "USDA"
-          ],
-          "hsl(109, 49%, 85%)",
-          [
-            "in",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            [
-              "literal",
-              [
-                "OTHFE",
-                "DOS",
-                "DOT",
-                "VA",
-                "DHS",
-                "HHS",
-                "HUD",
-                "IA",
-                "DOC",
-                "DOJ"
-              ]
-            ]
-          ],
-          "hsl(329, 90%, 92%)",
-          [
-            "in",
-            [
-              "get",
-              "ADMIN_DEPT_CODE"
-            ],
-            [
-              "literal",
-              [
-                "NVTALL",
-                "NVTPIC"
-              ]
-            ]
-          ],
-          "hsl(35, 98%, 82%)",
-          "hsl(332, 0%, 90%)"
-        ]
+        "raster-resampling": "nearest",
+        "raster-fade-duration": 0
       }
     },
     {
@@ -937,18 +823,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": {
-          "stops": [
-            [
-              11,
-              "hsl(345, 49%, 53%)"
-            ],
-            [
-              12,
-              "hsl(339, 72%, 51%)"
-            ]
-          ]
-        },
+        "line-color": "hsla(0, 0%, 100%, 0.75)",
         "line-width": {
           "base": 1.2,
           "stops": [
@@ -982,7 +857,19 @@
             ]
           ]
         },
-        "line-opacity": 1
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0,
+          14,
+          0.7
+        ]
       }
     },
     {
@@ -1798,11 +1685,11 @@
           8,
           0.4,
           11,
-          0.8,
+          0.6,
           12,
-          1.4,
+          0.9,
           14,
-          3.5,
+          3,
           18,
           14
         ],
@@ -1814,18 +1701,14 @@
           [
             "zoom"
           ],
-          7,
-          0.35,
-          8,
-          0.62,
-          8.8,
-          0.62,
-          9.5,
-          0.44,
-          10.5,
-          0.4,
-          12,
-          0.55
+          10,
+          0,
+          11.5,
+          0.3,
+          13,
+          0.5,
+          15,
+          0.7
         ]
       }
     },
@@ -2103,11 +1986,11 @@
           8,
           0.4,
           11,
-          0.8,
+          0.6,
           12,
-          1.4,
+          0.9,
           14,
-          3.5,
+          3,
           18,
           14
         ],
@@ -2119,15 +2002,13 @@
           [
             "zoom"
           ],
-          6,
-          0.35,
-          8,
-          0.72,
-          8.8,
-          0.72,
-          9.5,
-          0.62,
-          12,
+          10,
+          0,
+          11.5,
+          0.3,
+          13,
+          0.5,
+          15,
           0.7
         ]
       }
@@ -2389,11 +2270,11 @@
                 ]
               }
             ],
-            "hsl(348, 42%, 52%)",
-            "hsl(348, 38%, 52%)"
+            "hsl(350, 22%, 50%)",
+            "hsl(350, 24%, 55%)"
           ],
           9.5,
-          "hsl(348, 38%, 54%)"
+          "hsl(350, 22%, 52%)"
         ],
         "line-width": [
           "interpolate",
@@ -2406,11 +2287,11 @@
           8,
           0.4,
           11,
-          0.8,
+          0.6,
           12,
-          1.4,
+          0.9,
           14,
-          3.5,
+          3,
           18,
           14
         ],
@@ -2422,14 +2303,14 @@
           [
             "zoom"
           ],
-          5,
-          0.45,
-          8,
-          0.68,
-          9.5,
-          0.75,
-          12,
-          0.75
+          10,
+          0,
+          11.5,
+          0.3,
+          13,
+          0.5,
+          15,
+          0.7
         ]
       }
     },
@@ -2583,19 +2464,6 @@
             "match",
             [
               "get",
-              "brunnel"
-            ],
-            [
-              "bridge",
-              "tunnel"
-            ],
-            false,
-            true
-          ],
-          [
-            "match",
-            [
-              "get",
               "class"
             ],
             [
@@ -2666,19 +2534,6 @@
         ],
         [
           "all",
-          [
-            "match",
-            [
-              "get",
-              "brunnel"
-            ],
-            [
-              "bridge",
-              "tunnel"
-            ],
-            false,
-            true
-          ],
           [
             "match",
             [
@@ -2766,19 +2621,6 @@
         ],
         [
           "all",
-          [
-            "match",
-            [
-              "get",
-              "brunnel"
-            ],
-            [
-              "bridge",
-              "tunnel"
-            ],
-            false,
-            true
-          ],
           [
             "match",
             [
@@ -4470,11 +4312,11 @@
                 ]
               }
             ],
-            "hsl(348, 42%, 52%)",
-            "hsl(348, 38%, 52%)"
+            "hsl(350, 22%, 50%)",
+            "hsl(350, 24%, 55%)"
           ],
           9.5,
-          "hsl(348, 38%, 54%)"
+          "hsl(350, 22%, 52%)"
         ],
         "line-width": [
           "interpolate",
@@ -4491,13 +4333,13 @@
           8,
           1.5,
           9,
-          1.9,
+          1.8,
           11,
-          3.2,
+          2.4,
           12,
-          4,
+          3,
           14,
-          6,
+          5.5,
           18,
           24
         ],
@@ -5601,7 +5443,7 @@
         "text-padding": 20
       },
       "paint": {
-        "text-color": "hsl(348, 30%, 38%)",
+        "text-color": "hsl(350, 18%, 38%)",
         "text-halo-color": "hsla(0, 0%, 100%, 0.85)",
         "text-halo-width": 1.3
       }

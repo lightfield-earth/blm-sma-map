@@ -1,5 +1,5 @@
 // Build the BLM Surface Management Agency map style: the white-canvas OSM basemap (restyled by
-// basemap_design.mjs) + the land management fill + global hillshade.
+// basemap_design.mjs) + the land management raster + global hillshade.
 //
 //   node build_style.mjs
 //
@@ -11,32 +11,18 @@ import { applyDesign } from "./basemap_design.mjs";
 const HERE = new URL(".", import.meta.url).pathname;
 const base = JSON.parse(fs.readFileSync(HERE + "base_style.json", "utf8"));
 
-const SMA_TILES = "https://tiles.lightfield.earth/blm_national_surface_management_data_z9_D11/{z}/{x}/{y}.mvt";
+// Built by the data-layers/blm-sma repo (decision D6). Every class, including Alaska Native lands, is
+// already colored in the tiles, so there are no agency codes to match here.
+const SMA_TILES = "https://tiles.lightfield.earth/sma_classes_S3_z12/{z}/{x}/{y}.png";
 const HILL_TILES = "https://tiles.lightfield.earth/hillshade_tiles_planet_z12_webp/{z}/{x}/{y}.webp";
 
-// Land management fill, colored by administering department (and agency, for BIA lands).
-// The legend in index.html lists the same colors as hex; keep the two in step.
-const sma = {
-  id: "blm-sma-polygons", type: "fill", source: "blm-sma", "source-layer": "blm_national_surface_management_data",
-  paint: {
-    "fill-color": [
-      "case",
-      ["==", ["get", "ADMIN_DEPT_CODE"], "PVT"], "hsl(5, 91%, 83%)",
-      ["in", ["get", "ADMIN_DEPT_CODE"], ["literal", ["ST", "LG"]]], "hsl(286, 32%, 85%)",
-      ["==", ["get", "ADMIN_DEPT_CODE"], "DOD"], "hsl(208, 46%, 80%)",
-      ["==", ["get", "ADMIN_DEPT_CODE"], "DOE"], "hsl(60, 100%, 90%)",
-      ["all", ["==", ["get", "ADMIN_DEPT_CODE"], "DOI"], ["==", ["get", "ADMIN_AGENCY_CODE"], "BIA"]], "hsl(35, 98%, 82%)",
-      ["==", ["get", "ADMIN_DEPT_CODE"], "DOI"], "hsl(41, 43%, 82%)",
-      ["==", ["get", "ADMIN_DEPT_CODE"], "USDA"], "hsl(109, 49%, 85%)",
-      ["in", ["get", "ADMIN_DEPT_CODE"], ["literal", ["OTHFE", "DOS", "DOT", "VA", "DHS", "HHS", "HUD", "IA", "DOC", "DOJ"]]], "hsl(329, 90%, 92%)",
-      ["in", ["get", "ADMIN_DEPT_CODE"], ["literal", ["NVTALL", "NVTPIC"]]], "hsl(35, 98%, 82%)",
-      "hsl(332, 0%, 90%)",   // everything else: undetermined
-    ],
-  },
-};
+// Land management classes. The legend in index.html lists the colors baked into the tiles; keep the two
+// in step (class_mapping.csv in data-layers/blm-sma).
+const sma = { id: "land-management", type: "raster", source: "land-management",
+  paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } };
 
-// The hillshade is black with the shade in alpha, so it must sit ON TOP of the land management fill
-// to blend with it (it multiplies the fill instead of washing it out). The fill goes directly above the
+// The hillshade is black with the shade in alpha, so it must sit ON TOP of the land management layer
+// to blend with it (it multiplies the colors instead of washing them out). The land goes directly above the
 // background; the design then lifts the hillshade above the roads and water, under the labels.
 const hillshade = { id: "hillshade", type: "raster", source: "hillshade",
   paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } };
@@ -46,7 +32,7 @@ for (const l of base.layers) {
   if (l.id === "Residential") out.push(sma, hillshade);
   out.push(l);
 }
-if (!out.includes(sma)) throw new Error('base style has no "Residential" layer to put the land management fill under');
+if (!out.includes(sma)) throw new Error('base style has no "Residential" layer to put the land management layer under');
 
 // Bake each vector source's TileJSON into the style (tiles/zoom range/bounds/attribution). With a
 // `url`, MapLibre must fetch the TileJSON before it can request a single vector tile: an extra
@@ -74,8 +60,12 @@ const style = {
   glyphs: base.glyphs, sprite: base.sprite,
   sources: {
     ...vectorSources,
-    // the land management tiles stop at z9; MapLibre over-zooms them beyond that
-    "blm-sma": { type: "vector", tiles: [SMA_TILES], minzoom: 2, maxzoom: 9 },
+    // Both rasters are 512 px tiles. The hillshade is declared as 256 on purpose: MapLibre then loads it one
+    // zoom deeper, which keeps ridges sharp on high-resolution screens but takes more requests. 512 is
+    // lighter and slightly softer; index.html switches to it on standard screens.
+    // The land data covers the lower 48 and Alaska, hence the bounds.
+    "land-management": { type: "raster", tiles: [SMA_TILES], tileSize: 512, minzoom: 0, maxzoom: 12,
+                         bounds: [-180, 24, 180, 72] },
     hillshade: { type: "raster", tiles: [HILL_TILES], tileSize: 256, minzoom: 0, maxzoom: 12,
                  attribution: "Hillshade: Copernicus GLO-30" },
   },

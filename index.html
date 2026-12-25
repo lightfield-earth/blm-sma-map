@@ -37,7 +37,7 @@
   // The cartography lives in style.json (built by build_style.mjs). This shell only loads it
   // and adds the chrome (controls, legend, logo).
 
-  // Colors match the fill in build_style.mjs.
+  // Colors match the ones baked into the land management tiles.
   const LEGEND = [
     ["Private", "#f6b0a9"], ["State / Local", "#decae1"], ["Dept of Defense", "#b9cce1"],
     ["Dept of Energy", "#fefed0"], ["Tribal", "#f8daaa"], ["Dept of Interior", "#e2d9c0"],
@@ -57,10 +57,13 @@
   }
 
   fetch("./style.json").then(r => r.json()).then((style) => {
+    // style.json loads the terrain one zoom deeper, for sharp ridges on high-resolution screens. Standard
+    // screens lack the pixels to show most of that, so they get the lighter setting (about 1/3 the tiles).
+    if (window.devicePixelRatio < 1.5) style.sources.hillshade.tileSize = 512;
     TileRetry.installInWorkers();   // vector tiles are fetched in MapLibre's workers: retry them there
     const map = new maplibregl.Map({
       // route every tile/glyph/sprite request through the retrying loader (see tile-retry.js)
-      container: "map", style: TileRetry.wrapStyle(style), center: [-98.5795, 39.8283], zoom: 3, minZoom: 2, maxZoom: 9,
+      container: "map", style: TileRetry.wrapStyle(style), center: [-98.5795, 39.8283], zoom: 3, minZoom: 2, maxZoom: 12,
       hash: true,
     });
     map.addControl(new maplibregl.GeolocateControl({}), "top-right");

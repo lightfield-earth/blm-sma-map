@@ -31,8 +31,8 @@ const regional = (yes, no, close) => zoom(8.8, overData(yes, no), 9.5, close);
 // Keyed by the first word of the layer id ("Highway road", "Highway road link", "Highway road outline"...)
 const ROADS = {
   Highway: {
-    color: regional("hsl(348, 42%, 52%)", "hsl(348, 38%, 52%)", "hsl(348, 38%, 54%)"),
-    width: zoom(5, .5, 7, 1.1, 8, 1.5, 9, 1.9, 11, 3.2, 12, 4, 14, 6, 18, 24),
+    color: regional("hsl(350, 22%, 50%)", "hsl(350, 24%, 55%)", "hsl(350, 22%, 52%)"),
+    width: zoom(5, .5, 7, 1.1, 8, 1.5, 9, 1.8, 11, 2.4, 12, 3, 14, 5.5, 18, 24),
     opacity: zoom(5, .45, 8, .68, 9.5, .75, 12, .75),
   },
   Trunk: {
@@ -58,7 +58,8 @@ const ROADS = {
     color: gray(68), width: zoom(13, .4, 14, .8, 16, 3, 18, 8), opacity: zoom(13, 0, 14.5, .6),
   },
 };
-const RAMP_WIDTH = zoom(8, .4, 11, .8, 12, 1.4, 14, 3.5, 18, 14);
+const RAMP_WIDTH = zoom(8, .4, 11, .6, 12, .9, 14, 3, 18, 14);
+const RAMP_OPACITY = zoom(10, 0, 11.5, .3, 13, .5, 15, .7);   // ramps overlap, so they add up at interchanges
 const ROAD_EDGE = { color: "hsla(0, 0%, 100%, 0.75)", opacity: zoom(12, 0, 14, .7) };   // white edges only close in
 
 const WATER = "hsl(210, 45%, 47%)";
@@ -82,7 +83,11 @@ function styleRoad(layer) {
   paint["line-opacity"] = road.opacity;
   if (construction) return;
   paint["line-color"] = road.color;
-  paint["line-width"] = /link/.test(id) ? RAMP_WIDTH : road.width;
+  paint["line-width"] = road.width;
+  if (/link/.test(id)) {
+    paint["line-width"] = RAMP_WIDTH;
+    paint["line-opacity"] = RAMP_OPACITY;
+  }
 }
 
 function styleWaterway({ id, paint }) {
@@ -126,7 +131,7 @@ function styleHighwayNumbers(layer) {
                   ["has", "ref"], ["<=", ["length", ref], 8]];
   for (const key of Object.keys(layer.layout)) if (key.startsWith("icon")) delete layer.layout[key];
   Object.assign(layer.layout, { "text-field": ref, "text-size": 10, "symbol-spacing": 900, "text-padding": 20 });
-  layer.paint = { "text-color": "hsl(348, 30%, 38%)" };
+  layer.paint = { "text-color": "hsl(350, 18%, 38%)" };
   setHalo(layer.paint, 0.85, 1.3);
 }
 
@@ -134,7 +139,9 @@ function styleHighwayNumbers(layer) {
 // roads. Drop those tests so they draw as ordinary road.
 function dropBrunnelTests(filter) {
   if (!Array.isArray(filter)) return filter;
-  const isBrunnelTest = (f) => Array.isArray(f) && ["==", "!=", "in", "!in", "has", "!has"].includes(f[0]) && f[1] === "brunnel";
+  const isBrunnelTest = (f) => Array.isArray(f) && (
+    (["==", "!=", "in", "!in", "has", "!has"].includes(f[0]) && f[1] === "brunnel") ||
+    (f[0] === "match" && Array.isArray(f[1]) && f[1][0] === "get" && f[1][1] === "brunnel"));
   return filter.filter((f) => !isBrunnelTest(f)).map(dropBrunnelTests);
 }
 
@@ -153,7 +160,7 @@ export function applyDesign(input) {
     const paint = (layer.paint ??= {});
     if (type === "line" && source === "transportation") {
       if (layer.filter) layer.filter = dropBrunnelTests(layer.filter);
-      if (/road/.test(id)) styleRoad(layer);
+      if (/road|link/.test(id)) styleRoad(layer);   // "Highway link outline" has no "road" in its name
       if (/rail/.test(id)) paint["line-opacity"] = zoom(8, .3, 12, .5, 15, .8);
     }
     if (type === "line" && source === "waterway" && !/outline/.test(id)) styleWaterway(layer);
