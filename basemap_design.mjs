@@ -206,8 +206,9 @@ export function applyDesign(input) {
   get("Road labels").minzoom = 13;
   get("Road labels").paint["text-color"] = gray(35);
 
-  // Water: a solid blue, darker than the pale blue of Dept of Defense land so the two aren't confused.
-  // It hides the land class under a lake on purpose. The ocean stays white, with a coastline.
+  // Water: a solid blue, the only blue on the map (no land class uses it). It hides the land class
+  // under a lake on purpose. The ocean is white, with a coastline; it is filled because the land data
+  // runs into bays and sounds (Puget Sound showed as gray Undetermined land).
   // The fills draw over the river lines, so a river disappears where it runs through a lake.
   const water = get("Water");
   const isOcean = ["==", ["get", "class"], "ocean"];
@@ -220,6 +221,7 @@ export function applyDesign(input) {
     // dry lake beds (playas): dots over the land class. index.html draws the "dots" image.
     waterLayer("Dry lakes", "fill", [["match", ["get", "class"], ["lake", "pond"], true, false], isSeasonal],
                { "fill-pattern": "dots" }),
+    waterLayer("Ocean", "fill", [isOcean], { "fill-color": "#fff" }),
     waterLayer("Coastline", "line", [["==", ["geometry-type"], "Polygon"], isOcean],
                { "line-color": "hsl(210, 30%, 50%)", "line-opacity": .8, "line-width": zoom(3, .5, 7, .9, 12, 1.2) }));
 

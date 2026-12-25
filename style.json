@@ -455,6 +455,26 @@
       }
     },
     {
+      "id": "Ocean",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "ocean"
+        ]
+      ],
+      "paint": {
+        "fill-color": "#fff"
+      }
+    },
+    {
       "id": "Coastline",
       "type": "line",
       "source": "openmaptiles",
