@@ -18,6 +18,7 @@ https://land-management.lightfield.earth.
 - `tile-retry.js`: retries failed tile, glyph and sprite requests so the map never keeps holes
   (shared with the other published maps)
 - `vendor/maplibre-gl-4.7.1/`: self-hosted MapLibre GL JS
+- `CHANGELOG.md`: what changed in each release
 
 ## Updating the style
 
@@ -29,7 +30,11 @@ python3 -m http.server 8001   # preview at http://127.0.0.1:8001
 Commit `base_style.json`, `basemap_design.mjs`, `build_style.mjs` and the regenerated `style.json` together, then
 push to `main` (GitHub Pages serves the repo root).
 
-The land management tiles (`blm_sma_classes_z12_2026-11-09_pastel1-sage`) are built by the `data-layers/blm-sma-layer` repo and must be
-in the cloud before a style that uses them is pushed to `main`.
+The land management tiles (`blm_sma_classes_z12_2026-11-09_pastel1-sage`: BLM's release date, then the
+colormap) are built by the private `lightfield-earth/blm-sma-layer` repo and must be in the cloud before a
+style that uses them is pushed to `main`. New data or colors get a new tile name; update it, the legend and the
+date in the land management credit (`build_style.mjs`) together.
+
+The data covers the lower 48 states and Alaska. It has nothing for Hawaii or the territories.
 
 Tiles are served from `tiles.lightfield.earth` (see the private `lightfield-earth/tiles-worker` repo).

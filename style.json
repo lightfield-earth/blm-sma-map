@@ -35,7 +35,8 @@
         24,
         180,
         72
-      ]
+      ],
+      "attribution": "Land management: BLM, November 2026"
     },
     "hillshade": {
       "type": "raster",

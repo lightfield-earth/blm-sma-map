@@ -65,7 +65,7 @@ const style = {
     // lighter and slightly softer; index.html switches to it on standard screens.
     // The land data covers the lower 48 and Alaska, hence the bounds.
     "land-management": { type: "raster", tiles: [SMA_TILES], tileSize: 512, minzoom: 0, maxzoom: 12,
-                         bounds: [-180, 24, 180, 72] },
+                         bounds: [-180, 24, 180, 72], attribution: "Land management: BLM, November 2026" },
     hillshade: { type: "raster", tiles: [HILL_TILES], tileSize: 256, minzoom: 0, maxzoom: 12,
                  attribution: "Hillshade: Copernicus GLO-30" },
   },

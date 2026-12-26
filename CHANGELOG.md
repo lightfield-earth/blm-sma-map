@@ -1,0 +1,32 @@
+# Changelog
+
+The version lives here and in the git tags (`vX.Y.Z`).
+
+## [Unreleased]
+
+## [1.0.0] — 2026-12-26
+
+First tagged release of the redesigned map.
+
+### Added
+
+- Lakes and reservoirs in solid blue, and dry lake beds as dots
+- Credit and date for the BLM data (November 2026)
+
+### Changed
+
+- Land management is now raster tiles to zoom 12, with pixels of about 19 m (previously about 38 m detail)
+- New land colors: Defense is sage, and blue is used only for water
+- Quieter basemap: roads, borders and labels support the land colors, and terrain shows through the roads
+- The map stays flat with north up
+
+### Fixed
+
+- Alaska Native lands show as Tribal instead of gray
+- Hudson Bay and Baffin Bay names no longer repeat
+
+### Known limits
+
+- No data for Hawaii or the territories
+- Eastern national forests include private land inside their boundaries
+- The page is not yet designed for phones
