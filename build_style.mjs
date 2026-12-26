@@ -13,7 +13,7 @@ const base = JSON.parse(fs.readFileSync(HERE + "base_style.json", "utf8"));
 
 // Built by the data-layers/blm-sma repo (decision D6). Every class, including Alaska Native lands, is
 // already colored in the tiles, so there are no agency codes to match here.
-const SMA_TILES = "https://tiles.lightfield.earth/blm_sma_classes_z12_2026-11-09/{z}/{x}/{y}.png";
+const SMA_TILES = "https://tiles.lightfield.earth/blm_sma_classes_z12_2026-11-09_pastel1-sage/{z}/{x}/{y}.png";
 const HILL_TILES = "https://tiles.lightfield.earth/hillshade_tiles_planet_z12_webp/{z}/{x}/{y}.webp";
 
 // Land management classes. The legend in index.html lists the colors baked into the tiles; keep the two
