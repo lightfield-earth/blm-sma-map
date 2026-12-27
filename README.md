@@ -38,4 +38,7 @@ date in the land management credit (`build_style.mjs`) together.
 
 The data covers the lower 48 states and Alaska. It has nothing for Hawaii or the territories.
 
+Thin white strips beside some state lines, visible at high zoom, are gaps in BLM's data where the two states' areas do
+not meet. The long ones are on the Arizona–New Mexico and Colorado–New Mexico lines. They are left as published.
+
 Tiles are served from `tiles.lightfield.earth` (see the private `lightfield-earth/tiles-worker` repo).
