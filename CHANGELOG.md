@@ -6,7 +6,7 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ### Added
 
-- On larger screens, the legend can now be folded away too; it starts open
+- On larger screens, the legend can now be folded away too; it starts open, and "Hide" appears when the mouse is over it
 
 ### Changed
 

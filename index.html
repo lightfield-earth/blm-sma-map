@@ -44,17 +44,26 @@
     .maplibregl-ctrl-group.info-box { border-radius: 11px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
 
     /* The legend folds to a "Legend" button. It starts open, except on phones (see PHONE below). */
-    .legend-box { padding: 0; overflow-y: auto; overscroll-behavior: contain;
-                  max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
-    .my-legend summary { display: flex; align-items: center; gap: 7px; position: sticky; top: 0; min-height: 36px;
+    .legend-box { padding: 0; }
+    .my-legend summary { display: flex; align-items: baseline; gap: 7px; height: 36px; line-height: 35px;
                          box-sizing: border-box; padding: 0 10px; background: white; border-radius: 11px;
                          font-weight: bold; font-size: 15px; cursor: pointer; list-style: none; outline-offset: -2px;
                          user-select: none; -webkit-user-select: none; }
     .my-legend summary::-webkit-details-marker { display: none; }
-    .my-legend summary svg { width: 18px; height: 18px; }
+    .my-legend summary svg { width: 18px; height: 18px; align-self: center; }
     .my-legend[open] summary { border-bottom: 1px solid #ddd; border-radius: 11px 11px 0 0; }
-    @media (hover: hover) { .my-legend summary:hover { background: #f2f2f2; } }
-    .my-legend .legend-body { padding: 6px 8px 5px 5px; }
+    /* the entries scroll under the header (36px) when the window is too short for them */
+    .my-legend .legend-body { padding: 6px 8px 5px 5px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+                              max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); }
+    /* With a mouse anywhere over the open legend, a quiet "Hide" fades in at the end of its header. On touch screens
+       people opened it from the same spot, and the folded button explains itself. */
+    @media (hover: hover) {
+      .my-legend summary:hover { background: #f2f2f2; }
+      .my-legend[open] summary::after { content: "Hide"; margin-left: auto; font-weight: 400; font-size: 11px; color: #888;
+                                        opacity: 0; transition: opacity .25s; }
+      .my-legend[open]:hover summary::after { opacity: 1; }
+      .my-legend[open] summary:hover::after { color: #555; }
+    }
 
     /* phones, either way up; keep this query the same as PHONE below */
     @media (max-width: 640px), (max-height: 500px) {
@@ -69,8 +78,9 @@
       .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(100vw - 325px); }
     }
     /* a fade at the bottom edge while part of the legend is still out of sight */
-    .legend-box.has-more::after { content: ""; display: block; position: sticky; bottom: 0; height: 36px; margin-top: -36px;
-                                  background: linear-gradient(rgba(255, 255, 255, 0), white 85%); pointer-events: none; }
+    .legend-box.has-more::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36px;
+                                  border-radius: 0 0 11px 11px; pointer-events: none;
+                                  background: linear-gradient(rgba(255, 255, 255, 0), white 85%); }
   </style>
 </head>
 <body>
@@ -120,16 +130,13 @@
     reset();
     PHONE.addEventListener("change", reset);
 
-    const setTooltip = () => { legend.querySelector("summary").title = legend.open ? "Hide legend" : "Show legend"; };
-    setTooltip();
-    legend.addEventListener("toggle", setTooltip);
-
     // mark the box while there is more to scroll to (the CSS draws a fade)
-    const box = document.querySelector(".legend-box");
-    const markMore = () => box.classList.toggle("has-more", box.scrollHeight - box.clientHeight - box.scrollTop > 4);
-    box.addEventListener("scroll", markMore, { passive: true });
+    const box = document.querySelector(".legend-box"), body = box.querySelector(".legend-body");
+    const markMore = () =>
+      box.classList.toggle("has-more", legend.open && body.scrollHeight - body.clientHeight - body.scrollTop > 4);
+    body.addEventListener("scroll", markMore, { passive: true });
     legend.addEventListener("toggle", markMore);
-    new ResizeObserver(markMore).observe(box);
+    new ResizeObserver(markMore).observe(body);
   }
 
   // A plain white box in a map corner (the legend and the logo).
