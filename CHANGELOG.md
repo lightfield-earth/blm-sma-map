@@ -4,6 +4,14 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Added
+
+- On phones, the legend folds to a "Legend" button: closed at first, one tap to open or close
+
+### Fixed
+
+- On phones, the map credits no longer cover the logo and scale
+
 ## [1.1.0] — 2026-12-26
 
 The legend now explains the water on the map.
