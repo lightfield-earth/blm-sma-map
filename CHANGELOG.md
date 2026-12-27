@@ -4,6 +4,10 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-26
+
+The legend now explains the water on the map.
+
 ### Added
 
 - Legend entries for lakes and reservoirs, and for intermittent lakes (the dots)
