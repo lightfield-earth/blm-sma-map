@@ -23,8 +23,9 @@
     .logo-box img { display: block; height: 50px; }
     .legend-box { font-size: 15px; }
 
-    .my-legend .legend-title { clear: both; text-align: left; margin-bottom: 2px; margin-left: 2px; font-weight: bold; font-size: 90%; }
-    .my-legend .legend-scale + .legend-title { padding-top: 6px; }
+    .my-legend .legend-section { display: flow-root; }
+    .my-legend .legend-title { text-align: left; margin-bottom: 2px; margin-left: 2px; font-weight: bold; font-size: 90%; }
+    .my-legend .legend-section + .legend-section { padding-top: 6px; }
     .my-legend .legend-scale ul { margin: 0; margin-bottom: 5px; padding: 0; float: left; list-style: none; }
     .my-legend .legend-scale ul li { font-size: 80%; list-style: none; margin-left: 1px; line-height: 18px; margin-bottom: 2px; }
     .my-legend ul.legend-labels li span { display: block; float: left; height: 16px; width: 30px;
@@ -49,10 +50,15 @@
       .my-legend[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
       .my-legend .legend-body { padding: 0 8px 5px 5px; }
     }
-    /* sideways, the open legend reaches the bottom: keep the credits right of it too */
-    @media (max-height: 500px) and (min-width: 480px) {
-      .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(100vw - 185px); }
+    /* sideways there is width but little height: the two sections sit side by side, and the credits stay right of them */
+    @media (max-height: 500px) and (min-width: 560px) {
+      .my-legend .legend-body { display: flex; gap: 12px; }
+      .my-legend .legend-section + .legend-section { padding-top: 0; }
+      .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(100vw - 325px); }
     }
+    /* a fade at the bottom edge while part of the legend is still out of sight */
+    .legend-box.has-more::after { content: ""; display: block; position: sticky; bottom: 0; height: 36px; margin-top: -36px;
+                                  background: linear-gradient(rgba(255, 255, 255, 0), white 85%); pointer-events: none; }
   </style>
 </head>
 <body>
@@ -85,10 +91,10 @@
   ];
 
   const legendSection = (title, entries) =>
-    `<div class="legend-title">${title}</div>
+    `<div class="legend-section"><div class="legend-title">${title}</div>
      <div class="legend-scale"><ul class="legend-labels">
        ${entries.map(([name, background]) => `<li><span style="background:${background};"></span>${name}</li>`).join("")}
-     </ul></div>`;
+     </ul></div></div>`;
 
   // Phones start with the legend closed and can open it; larger screens always show it.
   const PHONE = matchMedia("(max-width: 640px), (max-height: 500px)");
@@ -97,6 +103,13 @@
     const update = () => { legend.open = !PHONE.matches; };
     update();
     PHONE.addEventListener("change", update);
+
+    // mark the box while there is more to scroll to (the CSS draws a fade)
+    const box = document.querySelector(".legend-box");
+    const markMore = () => box.classList.toggle("has-more", box.scrollHeight - box.clientHeight - box.scrollTop > 4);
+    box.addEventListener("scroll", markMore, { passive: true });
+    legend.addEventListener("toggle", markMore);
+    new ResizeObserver(markMore).observe(box);
   }
 
   // A plain white box in a map corner (the legend and the logo).

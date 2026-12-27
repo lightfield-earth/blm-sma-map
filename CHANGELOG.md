@@ -4,6 +4,11 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Changed
+
+- On phones held sideways, the legend shows its two sections side by side, so it fits without scrolling on most phones
+- When the legend does need scrolling, its bottom edge fades to show there is more
+
 ## [1.2.0] — 2026-12-26
 
 The map now fits phones: the legend folds away, and the credits stay off the logo.
