@@ -4,6 +4,10 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-26
+
+The legend folds on every screen, with a new look in the same typeface as the map.
+
 ### Added
 
 - On larger screens, the legend can now be folded away too; it starts open, and "Hide" appears when the mouse is over it
