@@ -4,6 +4,10 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-26
+
+The map now fits phones: the legend folds away, and the credits stay off the logo.
+
 ### Added
 
 - On phones, the legend folds to a "Legend" button: closed at first, one tap to open or close
