@@ -156,7 +156,10 @@
     });
     map.addControl(new maplibregl.GeolocateControl({}), "top-right");
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    map.addControl(new maplibregl.FullscreenControl(), "top-right");
+    // Only where the browser allows it (iPhones don't): otherwise the button is there but does nothing.
+    if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
+      map.addControl(new maplibregl.FullscreenControl(), "top-right");
+    }
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.addControl(new BoxControl("logo-box", '<img src="./lightfield-logo.png" alt="LightField" />'), "bottom-left");
     map.addControl(new BoxControl("legend-box",

@@ -10,6 +10,10 @@ The version lives here and in the git tags (`vX.Y.Z`).
 - On phones held sideways, the legend shows its two sections side by side, so it fits without scrolling on most phones
 - When the legend does need scrolling, its bottom edge fades to show there is more
 
+### Fixed
+
+- The fullscreen button no longer appears in browsers that don't allow fullscreen, such as on iPhones, where it did nothing
+
 ## [1.2.0] — 2026-12-26
 
 The map now fits phones: the legend folds away, and the credits stay off the logo.
