@@ -6,6 +6,7 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ### Changed
 
+- On phones, the Legend button is smaller and shows the nine land colors as dots
 - On phones held sideways, the legend shows its two sections side by side, so it fits without scrolling on most phones
 - When the legend does need scrolling, its bottom edge fades to show there is more
 

@@ -35,20 +35,20 @@
        button. Keep this query the same as PHONE below. */
     .my-legend summary { display: none; }
     @media (max-width: 640px), (max-height: 500px) {
+      .maplibregl-ctrl-group.legend-box { border-radius: 11px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
       .legend-box { padding: 0; overflow-y: auto; overscroll-behavior: contain;
                     max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
       .maplibregl-ctrl-top-left { z-index: 3; }   /* an open legend may cover the logo and scale */
       /* the open credits wrap to stay right of the logo and scale */
       .maplibregl-ctrl-attrib.maplibregl-compact-show { box-sizing: border-box; max-width: calc(100vw - 130px); }
-      .my-legend summary { display: flex; align-items: center; justify-content: space-between; gap: 10px;
-                           position: sticky; top: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px;
-                           background: white; border-radius: 5px; font-weight: bold; font-size: 14px;
-                           cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; }
+      .my-legend summary { display: flex; align-items: center; gap: 7px; position: sticky; top: 0; min-height: 36px;
+                           box-sizing: border-box; padding: 0 10px; background: white; border-radius: 11px;
+                           font-weight: 600; font-size: 13px; cursor: pointer; list-style: none;
+                           user-select: none; -webkit-user-select: none; }
       .my-legend summary::-webkit-details-marker { display: none; }
-      .my-legend summary::after { content: ""; width: 6px; height: 6px; margin-top: -4px; border: solid #555;
-                                  border-width: 0 2px 2px 0; transform: rotate(45deg); }
-      .my-legend[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
-      .my-legend .legend-body { padding: 0 8px 5px 5px; }
+      .my-legend summary svg { width: 18px; height: 18px; }
+      .my-legend[open] summary { border-bottom: 1px solid #ddd; border-radius: 11px 11px 0 0; }
+      .my-legend .legend-body { padding: 6px 8px 5px 5px; }
     }
     /* sideways there is width but little height: the two sections sit side by side, and the credits stay right of them */
     @media (max-height: 500px) and (min-width: 560px) {
@@ -95,6 +95,10 @@
      <div class="legend-scale"><ul class="legend-labels">
        ${entries.map(([name, background]) => `<li><span style="background:${background};"></span>${name}</li>`).join("")}
      </ul></div></div>`;
+
+  // The phone button's icon: the nine land colors as a grid of dots, after the dots in the logo.
+  const LEGEND_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true">${LAND_LEGEND.map(([, color], i) =>
+    `<circle cx="${4 + 8 * (i % 3)}" cy="${4 + 8 * Math.floor(i / 3)}" r="3.2" fill="${color}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>`).join("")}</svg>`;
 
   // Phones start with the legend closed and can open it; larger screens always show it.
   const PHONE = matchMedia("(max-width: 640px), (max-height: 500px)");
@@ -156,7 +160,7 @@
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.addControl(new BoxControl("logo-box", '<img src="./lightfield-logo.png" alt="LightField" />'), "bottom-left");
     map.addControl(new BoxControl("legend-box",
-      `<details class="my-legend"><summary>Legend</summary><div class="legend-body">
+      `<details class="my-legend"><summary>${LEGEND_ICON}Legend</summary><div class="legend-body">
          ${legendSection("Land Management", LAND_LEGEND)}${legendSection("Water", WATER_LEGEND)}
        </div></details>`), "top-left");
     foldLegendOnPhones();
