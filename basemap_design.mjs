@@ -219,7 +219,7 @@ export function applyDesign(input) {
   layers.splice(indexOf("Water"), 1);
   layers.splice(indexOf("Other waterway intermittent") + 1, 0,
     waterLayer("Water", "fill", [["!", isOcean], ["!", isSeasonal]], { "fill-color": WATER_FILL }),
-    // dry lake beds (playas): dots over the land class. index.html draws the "dots" image.
+    // intermittent lakes (many are playas): dots over the land class. index.html draws the "dots" image.
     waterLayer("Dry lakes", "fill", [["match", ["get", "class"], ["lake", "pond"], true, false], isSeasonal],
                { "fill-pattern": "dots" }),
     waterLayer("Ocean", "fill", [isOcean], { "fill-color": "#fff" }),

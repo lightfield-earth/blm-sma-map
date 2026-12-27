@@ -4,6 +4,14 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Added
+
+- Legend entries for lakes and reservoirs, and for intermittent lakes (the dots)
+
+### Changed
+
+- The map credits now fold to the "i" button on the first zoom, not only on the first drag
+
 ## [1.0.0] — 2026-12-26
 
 First tagged release of the redesigned map.

@@ -23,7 +23,8 @@
     .logo-box img { display: block; height: 50px; }
     .legend-box { font-size: 15px; }
 
-    .my-legend .legend-title { text-align: left; margin-bottom: 2px; margin-left: 2px; font-weight: bold; font-size: 90%; }
+    .my-legend .legend-title { clear: both; text-align: left; margin-bottom: 2px; margin-left: 2px; font-weight: bold; font-size: 90%; }
+    .my-legend .legend-scale + .legend-title { padding-top: 6px; }
     .my-legend .legend-scale ul { margin: 0; margin-bottom: 5px; padding: 0; float: left; list-style: none; }
     .my-legend .legend-scale ul li { font-size: 80%; list-style: none; margin-left: 1px; line-height: 18px; margin-bottom: 2px; }
     .my-legend ul.legend-labels li span { display: block; float: left; height: 16px; width: 30px;
@@ -38,20 +39,32 @@
   // and adds the chrome (controls, legend, logo).
 
   // Colors match the ones baked into the land management tiles.
-  const LEGEND = [
+  const LAND_LEGEND = [
     ["Private", "#f6b0a9"], ["State / Local", "#decae1"], ["Dept of Defense", "#b5cdc7"],
     ["Tribal", "#f8daaa"], ["Dept of Interior", "#e2d9c0"],
     ["Dept of Agriculture", "#d2e9c9"], ["Dept of Energy", "#fefed0"], ["Other Federal", "#f6daea"], ["Undetermined", "#e4e4e4"],
   ];
 
   // Two small blue dots on a transparent 8 px square (drawn at 2x), repeated as a fill pattern.
-  function dotPattern() {
+  function dotCanvas() {
     const canvas = Object.assign(document.createElement("canvas"), { width: 16, height: 16 });
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "hsl(208, 40%, 50%)";
     for (const at of [4, 12]) { ctx.beginPath(); ctx.arc(at, at, 1.5, 0, 2 * Math.PI); ctx.fill(); }
-    return ctx.getImageData(0, 0, 16, 16);
+    return canvas;
   }
+
+  // The lake color matches the "Water" layer in style.json; the dots are the map's own pattern, on white.
+  const WATER_LEGEND = [
+    ["Lake / Reservoir", "hsl(208, 32%, 66%)"],
+    ["Intermittent Lake", `url(${dotCanvas().toDataURL()}) 0 0 / 8px 8px #fff`],
+  ];
+
+  const legendSection = (title, entries) =>
+    `<div class="legend-title">${title}</div>
+     <div class="legend-scale"><ul class="legend-labels">
+       ${entries.map(([name, background]) => `<li><span style="background:${background};"></span>${name}</li>`).join("")}
+     </ul></div>`;
 
   // A plain white box in a map corner (the legend and the logo).
   class BoxControl {
@@ -80,9 +93,16 @@
     });
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
-    // the pattern style.json uses for dry lake beds
+    // the pattern style.json uses for intermittent lakes
     map.on("styleimagemissing", ({ id }) => {
-      if (id === "dots" && !map.hasImage(id)) map.addImage(id, dotPattern(), { pixelRatio: 2 });
+      if (id === "dots" && !map.hasImage(id)) {
+        map.addImage(id, dotCanvas().getContext("2d").getImageData(0, 0, 16, 16), { pixelRatio: 2 });
+      }
+    });
+    // The credits start open, as OpenStreetMap asks. MapLibre folds them to the "i" button on the first drag;
+    // do the same on the first zoom.
+    map.once("zoomstart", () => {
+      document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
     });
     map.addControl(new maplibregl.GeolocateControl({}), "top-right");
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -90,10 +110,8 @@
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.addControl(new BoxControl("logo-box", '<img src="./lightfield-logo.png" alt="LightField" />'), "bottom-left");
     map.addControl(new BoxControl("legend-box",
-      `<div class="my-legend"><div class="legend-title">Land Management</div>
-         <div class="legend-scale"><ul class="legend-labels">
-           ${LEGEND.map(([name, color]) => `<li><span style="background:${color};"></span>${name}</li>`).join("")}
-         </ul></div></div>`), "top-left");
+      `<div class="my-legend">${legendSection("Land Management", LAND_LEGEND)}${legendSection("Water", WATER_LEGEND)}</div>`),
+      "top-left");
   });
   </script>
 </body>
