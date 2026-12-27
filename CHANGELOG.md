@@ -4,9 +4,14 @@ The version lives here and in the git tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Added
+
+- On larger screens, the legend can now be folded away too; it starts open
+
 ### Changed
 
-- On phones, the Legend button is smaller and shows the nine land colors as dots
+- The Legend button is smaller and shows the nine land colors as dots
+- The logo box matches the legend's rounder corners and softer shadow
 - On phones held sideways, the legend shows its two sections side by side, so it fits without scrolling on most phones
 - When the legend does need scrolling, its bottom edge fades to show there is more
 
