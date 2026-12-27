@@ -11,6 +11,8 @@ The version lives here and in the git tags (`vX.Y.Z`).
 ### Changed
 
 - The Legend button is smaller and shows the nine land colors as dots
+- The legend, credits and scale use Lato, like the place names on the map, so they look the same on every device
+- The legend's title stands out more, and its section headings are lighter
 - The logo box matches the legend's rounder corners and softer shadow
 - On phones held sideways, the legend shows its two sections side by side, so it fits without scrolling on most phones
 - When the legend does need scrolling, its bottom edge fades to show there is more

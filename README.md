@@ -18,6 +18,7 @@ https://land-management.lightfield.earth.
 - `tile-retry.js`: retries failed tile, glyph and sprite requests so the map never keeps holes
   (shared with the other published maps)
 - `vendor/maplibre-gl-4.7.1/`: self-hosted MapLibre GL JS
+- `vendor/lato-6.0.0/`: self-hosted Lato, for the text around the map (from the `@fontsource/lato` package)
 - `CHANGELOG.md`: what changed in each release
 
 ## Updating the style
